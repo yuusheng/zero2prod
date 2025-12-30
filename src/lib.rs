@@ -1,4 +1,10 @@
-use axum::{Router, extract::Path, http::StatusCode, routing::get, serve::Listener};
+use axum::{
+    Form, Router,
+    extract::Path,
+    http::StatusCode,
+    routing::{get, post},
+};
+use serde::{Deserialize, Serialize};
 use tokio::net::TcpListener;
 
 async fn greet(name: Option<Path<String>>) -> String {
@@ -13,11 +19,23 @@ async fn health_check() -> StatusCode {
     StatusCode::OK
 }
 
+#[derive(Deserialize)]
+struct SubscriptionData {
+    name: String,
+    email: String,
+}
+
+async fn subscriptions(Form(data): Form<SubscriptionData>) -> StatusCode {
+    println!("Received subscription: {} <{}>", data.name, data.email);
+    StatusCode::OK
+}
+
 pub async fn run(listener: TcpListener) -> std::io::Result<()> {
     let app = Router::new()
         .route("/", get(greet))
         .route("/{name}", get(greet))
-        .route("/health_check", get(health_check));
+        .route("/health_check", get(health_check))
+        .route("/subscriptions", post(subscriptions));
 
     println!("Listening on {}", listener.local_addr()?);
     axum::serve(listener, app).await
