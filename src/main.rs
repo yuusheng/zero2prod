@@ -1,4 +1,4 @@
-use sqlx::{Connection, PgConnection, PgPool};
+use sqlx::PgPool;
 use tokio::net::TcpListener;
 use zero2prod::{configuration::get_configuration, startup::run};
 
