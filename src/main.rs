@@ -17,11 +17,14 @@ async fn main() {
     set_global_default(subscriber).expect("Failed to set subscriber");
 
     let settings = get_configuration().expect("Failed to load configuration.yaml");
-    let connect = PgPool::connect(&settings.database.connection_string())
-        .await
+    let connect = PgPool::connect_lazy(&settings.database.connection_string())
         .expect("Failed to connect to database");
 
-    let listener = TcpListener::bind("127.0.0.1:8000")
+    let addr = format!(
+        "{}:{}",
+        settings.application.host, settings.application.port
+    );
+    let listener = TcpListener::bind(addr)
         .await
         .expect("Failed to bind random port");
 

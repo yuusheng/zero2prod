@@ -1,7 +1,19 @@
-use axum::http::StatusCode;
+use axum::{Json, http::StatusCode};
+use serde::Serialize;
 
-pub async fn health_check() -> StatusCode {
-    StatusCode::OK
+#[derive(Serialize)]
+pub struct HealthCheckResponse {
+    pub status: String,
+}
+
+#[axum::debug_handler]
+pub async fn health_check() -> (StatusCode, Json<HealthCheckResponse>) {
+    (
+        StatusCode::OK,
+        Json(HealthCheckResponse {
+            status: "ok".to_string(),
+        }),
+    )
 }
 
 #[cfg(test)]
@@ -11,6 +23,6 @@ mod test {
     #[tokio::test]
     async fn health_check_succeeds() {
         let response = health_check().await;
-        assert_eq!(response, StatusCode::OK);
+        assert_eq!(response.0, StatusCode::OK);
     }
 }
