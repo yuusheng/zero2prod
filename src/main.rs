@@ -20,6 +20,10 @@ async fn main() {
     let connect = PgPool::connect_lazy(&settings.database.connection_string())
         .expect("Failed to connect to database");
 
+    tracing::info!(
+        "connection string: {}",
+        &settings.database.connection_string()
+    );
     let addr = format!(
         "{}:{}",
         settings.application.host, settings.application.port
